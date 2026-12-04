@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Social Hub</title>
+  <style>
+    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 16px; font-size: 24px; }
+    section { margin: 0 0 20px; padding: 16px; border: 1px solid #334155; border-radius: 12px; }
+    .row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #1e293b; }
+    .muted { color: #94a3b8; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Social Hub</h1>
+  <section><div id="summary" class="muted">读取本机数据中…</div></section>
+  <section><h2>账号</h2><div id="accounts"></div></section>
+  <section><h2>待处理</h2><div id="queue"></div></section>
+</main>
+<script>
+const rows = (items, render) => items.map(render).join('');
+Promise.all([fetch('/api/snapshot').then(r => r.json()), fetch('/api/review').then(r => r.json())])
+  .then(([snapshot, review]) => {
+    document.getElementById('summary').textContent =
+      `${snapshot.strategy || '本地数据'} · ${snapshot.accounts.length} 个账号 · ${snapshot.drafts.total} 篇草稿 · ${snapshot.warnings.length} 个警告`;
+    document.getElementById('accounts').innerHTML = rows(snapshot.accounts, item =>
+      `<div class="row"><span>${item.name} · ${item.platform}</span><span>${item.fans}</span></div>`);
+    document.getElementById('queue').innerHTML = rows(review.items, item =>
+      `<div class="row"><span>${item.text || item.sourceText || ''}</span><span class="muted">${item.kind || ''}</span></div>`);
+  });
+</script>
+</body>
+</html>

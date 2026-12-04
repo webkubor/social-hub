@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-01-01",
+  "strategy": {
+    "core": "Example social operations",
+    "idMatrix": {
+      "identities": [
+        {
+          "id": "example",
+          "role": "Example identity",
+          "content": "Example content",
+          "platforms": ["example"]
+        }
+      ]
+    }
+  },
+  "accounts": [
+    {
+      "name": "Example account",
+      "platform": "example",
+      "fans": 0,
+      "status": "active",
+      "star": false,
+      "role": "Example"
+    }
+  ]
+}

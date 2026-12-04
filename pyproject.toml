@@ -1,0 +1,9 @@
+[project]
+name = "social-hub"
+version = "0.1.0"
+description = "Local social operations dashboard and CLI slot"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
