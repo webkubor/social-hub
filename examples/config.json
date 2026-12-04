@@ -1,0 +1,13 @@
+{
+  "accounts": "data/accounts.json",
+  "database": "data/social_hub.db",
+  "content_root": "content",
+  "inbox": "content/inbox/thoughts.md",
+  "review": "data/review/review.json",
+  "replies": "data/review/replies.jsonl",
+  "state_root": "~/.local/state",
+  "providers": {
+    "review_decide": [],
+    "juejin_publish": []
+  }
+}
