@@ -340,6 +340,104 @@ def run_provider(root: Path, name: str, values: dict[str, str]) -> subprocess.Co
     return subprocess.run(argv, cwd=root, text=True, capture_output=True, check=False)
 
 
+def _all_review_items(root: Path, config: dict[str, Any]) -> list[dict[str, Any]]:
+    payload = read_json(resolve_path(root, config["review"]), {"items": []})
+    items = payload.get("items", [])
+    return items if isinstance(items, list) else []
+
+
+def _reply_ledger(root: Path, config: dict[str, Any]) -> list[dict[str, Any]]:
+    path = resolve_path(root, config["replies"])
+    if not path.exists():
+        return []
+    rows = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
+def decision_evidence(root: Path, config: dict[str, Any], item_id: str, decision: str) -> dict[str, Any]:
+    item = next((row for row in _all_review_items(root, config) if str(row.get("id")) == item_id), None)
+    if item is None:
+        return {"id": item_id, "status": "unknown", "outcome": "unknown", "ok": False, "summary": "结果待核实，请勿重发"}
+    status = str(item.get("status", "unknown"))
+    public_url = item.get("publishedUrl") if isinstance(item.get("publishedUrl"), str) else ""
+    if decision == "reject" and status in {"rejected", "dropped"}:
+        return {"id": item_id, "status": status, "outcome": "rejected", "ok": True, "summary": f"#{item_id} 已丢弃"}
+    if decision == "approve" and status == "published" and public_url.startswith("https://"):
+        ledger_match = any(
+            str(row.get("queueId")) == item_id
+            and row.get("replyText") == item.get("text")
+            and row.get("replyUrl") == public_url
+            for row in _reply_ledger(root, config)
+        )
+        if ledger_match:
+            return {
+                "id": item_id,
+                "status": status,
+                "outcome": "publisher_reported",
+                "ok": True,
+                "publicUrl": public_url,
+                "summary": f"#{item_id} 发布器报告已发送（队列与台账一致）",
+            }
+    if status in {"待审", "pending"}:
+        return {"id": item_id, "status": status, "outcome": "blocked", "ok": False, "summary": f"#{item_id} 未发送（{status}）"}
+    return {"id": item_id, "status": status, "outcome": "unknown", "ok": False, "summary": f"#{item_id} 结果待核实，请勿重发"}
+
+
+def _last_json_line(output: str) -> dict[str, Any] | None:
+    for line in reversed(output.splitlines()):
+        try:
+            payload = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(payload, dict):
+            return payload
+    return None
+
+
+def publish_evidence(root: Path, config: dict[str, Any], job_id: str, output: str) -> dict[str, Any]:
+    report = _last_json_line(output)
+    jobs = publish_jobs(root, config)
+    job = next((row for row in jobs.get("jobs", []) if str(row.get("id")) == job_id), None)
+    if job is None:
+        return {"jobId": job_id, "outcome": "unknown", "ok": False, "summary": "发布结果未确认，请核对平台及台账后再操作。"}
+    state = str(job.get("status", "unknown"))
+    public_url = str(job.get("public_url") or "")
+    if state == "published" and public_url.startswith("https://"):
+        return {
+            "jobId": job_id,
+            "state": state,
+            "outcome": "published",
+            "ok": True,
+            "publicUrl": public_url,
+            "report": report,
+            "summary": f"已核验公开内容：{job.get('title', '')}",
+        }
+    if state in {"submitting", "reviewing"}:
+        return {
+            "jobId": job_id,
+            "state": state,
+            "outcome": "unknown",
+            "ok": False,
+            "report": report,
+            "summary": "内容在提交或审核中，尚未确认公开；不要重复提交。",
+        }
+    return {
+        "jobId": job_id,
+        "state": state,
+        "outcome": "blocked",
+        "ok": False,
+        "report": report,
+        "summary": f"本次未发布：{state}",
+    }
+
+
 def doctor(root: Path | None = None) -> dict[str, Any]:
     base = root or data_dir()
     config = load_config(base)

@@ -66,6 +66,33 @@ class CoreTest(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual("Title", result["jobs"][0]["title"])
 
+    def test_decision_evidence_requires_ledger_match(self):
+        config = core.load_config(self.root)
+        review = self.root / "data" / "review" / "review.json"
+        review.write_text(
+            json.dumps({"items": [{"id": 1, "status": "published", "text": "Review", "publishedUrl": "https://example.invalid/1"}]}),
+            encoding="utf-8",
+        )
+        self.assertFalse(core.decision_evidence(self.root, config, "1", "approve")["ok"])
+        (self.root / "data" / "review" / "replies.jsonl").write_text(
+            json.dumps({"queueId": 1, "replyText": "Review", "replyUrl": "https://example.invalid/1"}) + "\n",
+            encoding="utf-8",
+        )
+        evidence = core.decision_evidence(self.root, config, "1", "approve")
+        self.assertTrue(evidence["ok"])
+        self.assertEqual("publisher_reported", evidence["outcome"])
+
+    def test_publish_evidence_requires_public_url(self):
+        database = self.root / "data" / "social_hub.db"
+        with sqlite3.connect(database) as connection:
+            connection.execute(
+                "CREATE TABLE publish_jobs (id TEXT, title TEXT, status TEXT, public_url TEXT, abstract TEXT, tags TEXT, updated_at TEXT)"
+            )
+            connection.execute("INSERT INTO publish_jobs VALUES ('1','Title','published','https://example.invalid/1','','','now')")
+        evidence = core.publish_evidence(self.root, core.load_config(self.root), "1", '{"status":"published"}')
+        self.assertTrue(evidence["ok"])
+        self.assertEqual("published", evidence["outcome"])
+
     def test_default_data_dir_is_outside_repository(self):
         previous = os.environ.pop("SOCIAL_HUB_DATA_DIR", None)
         try:

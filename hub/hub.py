@@ -69,14 +69,38 @@ def main(argv: list[str] | None = None) -> int:
         return emit({"ok": True, "path": str(path)}, True)
     if args.command == "decide":
         result = core.run_provider(root, "review_decide", {"id": args.id, "decision": args.decision})
-        print(json.dumps({"ok": result.returncode == 0, "exitCode": result.returncode, "output": result.stdout + result.stderr}, ensure_ascii=False))
-        return result.returncode
+        evidence = core.decision_evidence(root, core.load_config(root), args.id, args.decision)
+        print(
+            json.dumps(
+                {
+                    "ok": evidence["ok"],
+                    "outcome": evidence["outcome"],
+                    "exitCode": result.returncode,
+                    "output": result.stdout + result.stderr,
+                    "items": [evidence],
+                    "summary": evidence["summary"],
+                    "publicUrl": evidence.get("publicUrl", ""),
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0 if evidence["ok"] else 1
     if args.command == "publish-jobs":
         return emit(core.publish_jobs(root, core.load_config(root)), args.json)
     if args.command == "publish":
         result = core.run_provider(root, "juejin_publish", {"job_id": args.job_id})
-        print(json.dumps({"ok": result.returncode == 0, "exitCode": result.returncode, "output": result.stdout + result.stderr}, ensure_ascii=False))
-        return result.returncode
+        evidence = core.publish_evidence(root, core.load_config(root), args.job_id, result.stdout)
+        print(
+            json.dumps(
+                {
+                    **evidence,
+                    "exitCode": result.returncode,
+                    "output": result.stdout + result.stderr,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0 if evidence["ok"] else 1
     if args.command == "draft":
         return emit(core.draft(root, args.path, core.load_config(root)), args.json)
     if args.command == "serve":
