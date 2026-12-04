@@ -39,7 +39,19 @@ FORBIDDEN_PATTERNS = {
 
 
 def tracked_files() -> list[Path]:
-    output = subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True)
+    try:
+        output = subprocess.check_output(
+            ["git", "ls-files"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except subprocess.CalledProcessError:
+        return [
+            path
+            for path in ROOT.rglob("*")
+            if path.is_file() and ".git" not in path.relative_to(ROOT).parts
+        ]
     return [ROOT / line for line in output.splitlines() if line]
 
 
