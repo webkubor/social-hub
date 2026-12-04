@@ -6,8 +6,10 @@
 !/.github/
 !/.github/**
 !/hub/
+hub/*
 !/hub/hub.py
 !/scripts/
+scripts/*
 !/scripts/serve_ui.py
 !/scripts/check_public_safety.py
 !/social_hub/
@@ -17,6 +19,7 @@
 !/examples/
 !/examples/**
 !/tests/
+tests/*
 !/tests/test_core.py
 !/tests/test_server.py
 !/ui/
