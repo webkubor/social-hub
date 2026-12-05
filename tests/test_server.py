@@ -42,6 +42,12 @@ class ServerTest(unittest.TestCase):
             payload = json.load(response)
         self.assertEqual("Example", payload["strategy"])
 
+    def test_brand_assets_served_as_svg(self):
+        for path in ("/favicon.svg", "/brand/socialhub-mark-dark.svg"):
+            with urllib.request.urlopen(self.base + path) as response:
+                self.assertEqual("image/svg+xml", response.headers["Content-Type"])
+                self.assertIn(b"<svg", response.read())
+
     def test_note_requires_local_origin(self):
         request = urllib.request.Request(
             self.base + "/api/note",

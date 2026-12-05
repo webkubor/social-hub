@@ -10,6 +10,10 @@ from urllib.parse import urlparse
 from . import core
 
 UI_ROOT = Path(__file__).resolve().parent.parent / "ui"
+CONTENT_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".svg": "image/svg+xml",
+}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -60,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
             return
         body = target.read_bytes()
-        content_type = "text/html; charset=utf-8" if target.suffix == ".html" else "text/plain; charset=utf-8"
+        content_type = CONTENT_TYPES.get(target.suffix, "text/plain; charset=utf-8")
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))

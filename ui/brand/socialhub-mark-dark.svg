@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="sods1-t" aria-label="Social Hub 节拍器 · 裸标（深底）">
+  <title id="sods1-t">Social Hub 节拍器 · 裸标（深底）</title>
+
+  <defs><mask id="sods1so1d-body" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><polygon points="64,222 192,222 152,46 104,46" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="20" stroke-linejoin="round"/><line x1="128" y1="196" x2="56.4" y2="35.2" stroke="#000000" stroke-width="34" stroke-linecap="round"/>
+<rect x="57.6" y="79.3" width="52" height="34" rx="9" transform="rotate(-24.0 83.6 96.3)" fill="#000000" stroke="#000000" stroke-width="20" stroke-linejoin="round"/></mask><mask id="sods1so1d-rod" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><line x1="128" y1="196" x2="56.4" y2="35.2" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/><rect x="57.6" y="79.3" width="52" height="34" rx="9" transform="rotate(-24.0 83.6 96.3)" fill="#FFFFFF"/></mask></defs>
+  <rect x="0" y="0" width="256" height="256" fill="#E2E8F0" mask="url(#sods1so1d-body)"/><rect x="0" y="0" width="256" height="256" fill="#22D3EE" mask="url(#sods1so1d-rod)"/>
+
+</svg>
